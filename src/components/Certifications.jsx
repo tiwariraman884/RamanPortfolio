@@ -63,11 +63,29 @@ export default function Certifications() {
       </div>
 
       <div className="certifications-grid">
-        {certifications.map((certificate, index) => (
+        {certifications.map((certificate, index) => {
+          const displayDate = certificate.date || certificate.year;
+          const metaParts = [
+            certificate.credentialType,
+            certificate.category,
+            certificate.stage,
+            certificate.team ? `Team ${certificate.team}` : null,
+          ].filter(Boolean);
+
+          return (
           <motion.article
             key={certificate.id}
             className="certificate-card"
+            role="button"
+            tabIndex={0}
+            aria-label={`View certificate: ${certificate.title}`}
             onClick={() => openModal(index)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                openModal(index);
+              }
+            }}
             initial={{ opacity: 0, y: 35 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{
@@ -76,7 +94,7 @@ export default function Certifications() {
             }}
             transition={{
               duration: 0.7,
-              delay: index * 0.08,
+              delay: Math.min(index * 0.06, 0.36),
               ease: [0.22, 1, 0.36, 1],
             }}
             style={{ cursor: "pointer" }}
@@ -96,8 +114,30 @@ export default function Certifications() {
                 <h3>{certificate.title}</h3>
 
                 <p>
-                  {certificate.issuer} · {certificate.year}
+                  {displayDate
+                    ? `${certificate.issuer} · ${displayDate}`
+                    : certificate.issuer}
                 </p>
+
+                {metaParts.length > 0 && (
+                  <p className="certificate-meta">
+                    {metaParts.join(" · ")}
+                  </p>
+                )}
+
+                {certificate.description && (
+                  <p className="certificate-description">
+                    {certificate.description}
+                  </p>
+                )}
+
+                {certificate.skills && certificate.skills.length > 0 && (
+                  <ul className="certificate-skills" aria-label="Skills">
+                    {certificate.skills.map((skill) => (
+                      <li key={skill}>{skill}</li>
+                    ))}
+                  </ul>
+                )}
 
                 {certificate.credentialId && (
                   <p className="certificate-credential-id">
@@ -119,7 +159,8 @@ export default function Certifications() {
               )}
             </div>
           </motion.article>
-        ))}
+          );
+        })}
       </div>
 
       <AnimatePresence>
