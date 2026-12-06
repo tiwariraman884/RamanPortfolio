@@ -2,6 +2,32 @@ import { motion } from "framer-motion";
 
 const experiences = [
   {
+    period: "DEC 2026 — PRESENT",
+    role: "GOOGLE STUDENT AMBASSADOR",
+    organization:
+      "GOOGLE STUDENT AMBASSADOR PROGRAM (INDIA) · INTERNSHIP — CAMPUS AMBASSADOR",
+    meta: "Google Student Ambassador 2026 (Semester 2) · Roorkee, Uttarakhand, India · GID: 18787 · Implementation Partner: Communique Marketing Solutions Pvt. Ltd.",
+    logo: "gemini",
+    description:
+      "Selected as a Google Student Ambassador 2026, focused on Gemini AI adoption, campus leadership, community building, student engagement, and responsible AI awareness.",
+    responsibilities: [
+      "Promote AI literacy and practical applications of Google Gemini.",
+      "Organize interactive workshops and campus engagement activities.",
+      "Encourage peer-to-peer learning and community development.",
+      "Foster responsible AI adoption among students.",
+    ],
+    skills: [
+      "Artificial Intelligence",
+      "Google Gemini",
+      "Generative AI",
+      "Leadership",
+      "Community Building",
+      "Public Speaking",
+      "Product Advocacy",
+      "Communication",
+    ],
+  },
+  {
     period: "JUL 2026 — SEP 2026",
     role: "FULL-STACK WEB DEVELOPMENT INTERN",
     organization: "UNIFIED MENTOR",
@@ -76,19 +102,76 @@ export default function Experience() {
             </div>
 
             <div className="experience-main">
-              <h3>{item.role}</h3>
+              <div className="experience-role-row">
+                {item.logo === "gemini" && (
+                  <span className="experience-logo" aria-hidden="true">
+                    <svg
+                      viewBox="0 0 24 24"
+                      width="22"
+                      height="22"
+                      fill="none"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <defs>
+                        <linearGradient
+                          id="gemini-sparkle-grad"
+                          x1="0"
+                          y1="0"
+                          x2="24"
+                          y2="24"
+                          gradientUnits="userSpaceOnUse"
+                        >
+                          <stop offset="0%" stopColor="#4285F4" />
+                          <stop offset="50%" stopColor="#9B72CB" />
+                          <stop offset="100%" stopColor="#D96570" />
+                        </linearGradient>
+                      </defs>
+                      <path
+                        d="M12 2C12.4 7.3 16.7 11.6 22 12C16.7 12.4 12.4 16.7 12 22C11.6 16.7 7.3 12.4 2 12C7.3 11.6 11.6 7.3 12 2Z"
+                        fill="url(#gemini-sparkle-grad)"
+                      />
+                    </svg>
+                  </span>
+                )}
+                <h3>{item.role}</h3>
+              </div>
 
               <p className="experience-org">
                 {item.organization}
               </p>
 
+              {item.meta && (
+                <p className="experience-meta">
+                  {item.meta}
+                </p>
+              )}
+
               <p className="experience-description">
                 {item.description}
               </p>
+
+              {item.responsibilities && item.responsibilities.length > 0 && (
+                <div className="experience-responsibilities-wrap">
+                  <p className="experience-sublabel">Key Responsibilities</p>
+                  <ul className="experience-responsibilities">
+                    {item.responsibilities.map((resp) => (
+                      <li key={resp}>{resp}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {item.skills && item.skills.length > 0 && (
+                <ul className="experience-skills" aria-label="Skills">
+                  {item.skills.map((skill) => (
+                    <li key={skill}>{skill}</li>
+                  ))}
+                </ul>
+              )}
             </div>
 
             <div className="experience-index">
-              0{index + 1}
+              {String(index + 1).padStart(2, "0")}
             </div>
           </motion.article>
         ))}
