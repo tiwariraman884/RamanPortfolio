@@ -1453,6 +1453,67 @@ a {
   color: rgba(255, 255, 255, 0.48);
 }
 
+.experience-actions {
+  margin-top: 22px;
+}
+
+.experience-linkedin-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  border: 1px solid rgba(210, 178, 123, 0.35);
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #d2b27b;
+  background: rgba(210, 178, 123, 0.06);
+  transition:
+    border-color 0.25s ease,
+    background-color 0.25s ease,
+    color 0.25s ease,
+    transform 0.25s ease;
+}
+
+.experience-linkedin-link:hover,
+.experience-linkedin-link:focus-visible {
+  border-color: rgba(210, 178, 123, 0.75);
+  background: rgba(210, 178, 123, 0.14);
+  color: #f1eee8;
+  transform: translateY(-1px);
+  outline: none;
+}
+
+.experience-linkedin-icon {
+  flex-shrink: 0;
+}
+
+.experience-poster-preview {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 280px;
+  pointer-events: none;
+  z-index: 9999;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: #111111;
+  box-shadow:
+    0 20px 45px rgba(0, 0, 0, 0.55),
+    0 4px 12px rgba(0, 0, 0, 0.35);
+  will-change: transform, opacity;
+}
+
+.experience-poster-preview img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
 .experience-index {
   align-self: start;
   justify-self: end;

@@ -1,4 +1,17 @@
-import { motion } from "framer-motion";
+import { useState } from "react";
+import { createPortal } from "react-dom";
+import {
+  AnimatePresence,
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+} from "framer-motion";
+
+const PREVIEW_WIDTH = 280;
+const PREVIEW_EST_HEIGHT = 350;
+const CURSOR_OFFSET = 18;
+const VIEWPORT_PADDING = 16;
 
 const experiences = [
   {
@@ -8,6 +21,12 @@ const experiences = [
       "GOOGLE STUDENT AMBASSADOR PROGRAM (INDIA) · INTERNSHIP — CAMPUS AMBASSADOR",
     meta: "Google Student Ambassador 2026 (Semester 2) · Roorkee, Uttarakhand, India · GID: 18787 · Implementation Partner: Communique Marketing Solutions Pvt. Ltd.",
     logo: "gemini",
+    linkedinPost: {
+      url: "https://lnkd.in/p/gsFQtJU9",
+      label: "View LinkedIn Post",
+      poster: "/images/google-student-ambassador-poster.png",
+      posterAlt: "Google Student Ambassador 2026 announcement poster",
+    },
     description:
       "Selected as a Google Student Ambassador 2026, focused on Gemini AI adoption, campus leadership, community building, student engagement, and responsible AI awareness.",
     responsibilities: [
@@ -65,6 +84,55 @@ const experiences = [
 ];
 
 export default function Experience() {
+  const shouldReduceMotion = useReducedMotion();
+  const [hoveredPost, setHoveredPost] = useState(null);
+  const [posterError, setPosterError] = useState(false);
+
+  const rawX = useMotionValue(0);
+  const rawY = useMotionValue(0);
+  const smoothX = useSpring(rawX, { stiffness: 320, damping: 28, mass: 0.5 });
+  const smoothY = useSpring(rawY, { stiffness: 320, damping: 28, mass: 0.5 });
+
+  const canTrackCursor = () =>
+    typeof window !== "undefined" &&
+    !shouldReduceMotion &&
+    window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+  const updatePreviewPosition = (clientX, clientY) => {
+    const maxX = window.innerWidth - PREVIEW_WIDTH - VIEWPORT_PADDING;
+    const maxY = window.innerHeight - PREVIEW_EST_HEIGHT - VIEWPORT_PADDING;
+
+    const nextX =
+      clientX + CURSOR_OFFSET + PREVIEW_WIDTH + VIEWPORT_PADDING >
+      window.innerWidth
+        ? Math.max(VIEWPORT_PADDING, clientX - PREVIEW_WIDTH - CURSOR_OFFSET)
+        : Math.min(maxX, clientX + CURSOR_OFFSET);
+
+    const nextY = Math.max(
+      VIEWPORT_PADDING,
+      Math.min(maxY, clientY + CURSOR_OFFSET)
+    );
+
+    rawX.set(nextX);
+    rawY.set(nextY);
+  };
+
+  const handlePostEnter = (post, event) => {
+    if (!canTrackCursor()) return;
+    setPosterError(false);
+    updatePreviewPosition(event.clientX, event.clientY);
+    setHoveredPost(post);
+  };
+
+  const handlePostMove = (event) => {
+    if (!hoveredPost || !canTrackCursor()) return;
+    updatePreviewPosition(event.clientX, event.clientY);
+  };
+
+  const handlePostLeave = () => {
+    setHoveredPost(null);
+  };
+
   return (
     <section className="experience-section">
       <div className="experience-header">
@@ -168,6 +236,32 @@ export default function Experience() {
                   ))}
                 </ul>
               )}
+
+              {item.linkedinPost && (
+                <div className="experience-actions">
+                  <a
+                    href={item.linkedinPost.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="experience-linkedin-link"
+                    onMouseEnter={(e) => handlePostEnter(item.linkedinPost, e)}
+                    onMouseMove={handlePostMove}
+                    onMouseLeave={handlePostLeave}
+                  >
+                    <svg
+                      className="experience-linkedin-icon"
+                      viewBox="0 0 24 24"
+                      width="14"
+                      height="14"
+                      fill="currentColor"
+                      aria-hidden="true"
+                    >
+                      <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77Z" />
+                    </svg>
+                    <span>{item.linkedinPost.label}</span>
+                  </a>
+                </div>
+              )}
             </div>
 
             <div className="experience-index">
@@ -176,6 +270,32 @@ export default function Experience() {
           </motion.article>
         ))}
       </div>
+
+      {typeof document !== "undefined" &&
+        createPortal(
+          <AnimatePresence>
+            {hoveredPost && !posterError && (
+              <motion.div
+                className="experience-poster-preview"
+                style={{ x: smoothX, y: smoothY }}
+                initial={{ opacity: 0, scale: 0.92 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.94 }}
+                transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                aria-hidden="true"
+              >
+                <img
+                  src={hoveredPost.poster}
+                  alt={hoveredPost.posterAlt}
+                  loading="eager"
+                  decoding="async"
+                  onError={() => setPosterError(true)}
+                />
+              </motion.div>
+            )}
+          </AnimatePresence>,
+          document.body
+        )}
     </section>
   );
 }
